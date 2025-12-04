@@ -1,0 +1,184 @@
+#include <iostream>
+using namespace std;
+
+class Node {
+public:
+    int data;
+    Node* next;
+    Node(int val) : data(val), next(nullptr) {}
+};
+
+class LinkedList {
+private:
+    Node* head;
+
+    Node* find(int val) {
+        Node* temp = head;
+        while (temp && temp->data != val) temp = temp->next;
+        return temp;
+    }
+
+    Node* findBefore(int val) {
+        if (!head || !head->next) return nullptr;
+        Node* temp = head;
+        while (temp->next && temp->next->data != val) temp = temp->next;
+        return temp->next ? temp : nullptr;
+    }
+
+public:
+    LinkedList() : head(nullptr) {}
+
+    void insertAtBeginning(int val) {
+        head = new Node(val){ head };
+        cout << val << " inserted at beginning.\n";
+    }
+
+    void insertAtEnd(int val) {
+        Node* newNode = new Node(val);
+        if (!head) head = newNode;
+        else {
+            Node* temp = head;
+            while (temp->next) temp = temp->next;
+            temp->next = newNode;
+        }
+        cout << val << " inserted at end.\n";
+    }
+
+    void insertBefore(int val, int target) {
+        if (!head) return void(cout << "List is empty.\n");
+
+        if (head->data == target) return insertAtBeginning(val);
+
+        Node* before = findBefore(target);
+        if (!before) return void(cout << target << " not found in list.\n");
+
+        Node* newNode = new Node(val);
+        newNode->next = before->next;
+        before->next = newNode;
+        cout << val << " inserted before " << target << ".\n";
+    }
+
+    void insertAfter(int val, int target) {
+        Node* targetNode = find(target);
+        if (!targetNode) return void(cout << target << " not found in list.\n");
+
+        Node* newNode = new Node(val);
+        newNode->next = targetNode->next;
+        targetNode->next = newNode;
+        cout << val << " inserted after " << target << ".\n";
+    }
+
+    void deleteFromBeginning() {
+        if (!head) return void(cout << "List is empty.\n");
+        Node* temp = head;
+        head = head->next;
+        cout << temp->data << " deleted from beginning.\n";
+        delete temp;
+    }
+
+    void deleteFromEnd() {
+        if (!head) return void(cout << "List is empty.\n");
+        if (!head->next) {
+            cout << head->data << " deleted from end.\n";
+            delete head;
+            head = nullptr;
+            return;
+        }
+
+        Node* temp = head;
+        while (temp->next->next) temp = temp->next;
+        cout << temp->next->data << " deleted from end.\n";
+        delete temp->next;
+        temp->next = nullptr;
+    }
+
+    void deleteNode(int val) {
+        if (!head) return void(cout << "List is empty.\n");
+
+        if (head->data == val) return deleteFromBeginning();
+
+        Node* before = findBefore(val);
+        if (!before) return void(cout << val << " not found in list.\n");
+
+        Node* target = before->next;
+        before->next = target->next;
+        cout << target->data << " deleted.\n";
+        delete target;
+    }
+
+    void search(int val) {
+        Node* temp = head;
+        int pos = 1;
+        bool found = false;
+
+        while (temp) {
+            if (temp->data == val) {
+                cout << val << " found at position " << pos << ".\n";
+                found = true;
+            }
+            temp = temp->next;
+            pos++;
+        }
+        if (!found) cout << val << " not found in list.\n";
+    }
+
+    void display() {
+        if (!head) return void(cout << "List is empty.\n");
+
+        Node* temp = head;
+        cout << "Linked List: ";
+        while (temp) {
+            cout << temp->data;
+            if (temp->next) cout << " -> ";
+            temp = temp->next;
+        }
+        cout << " -> NULL\n";
+    }
+
+    ~LinkedList() {
+        while (head) {
+            Node* temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+};
+
+void menu() {
+    cout << "\n===== LINKED LIST MENU =====\n"
+         << "1. Insert at beginning\n"
+         << "2. Insert at end\n"
+         << "3. Insert before\n"
+         << "4. Insert after\n"
+         << "5. Delete from beginning\n"
+         << "6. Delete from end\n"
+         << "7. Delete node\n"
+         << "8. Search\n"
+         << "9. Display\n"
+         << "10. Exit\n"
+         << "Enter choice: ";
+}
+
+int main() {
+    LinkedList list;
+    int choice, value, target;
+
+    do {
+        menu();
+        cin >> choice;
+
+        switch (choice) {
+            case 1: cout << "Value: "; cin >> value; list.insertAtBeginning(value); break;
+            case 2: cout << "Value: "; cin >> value; list.insertAtEnd(value); break;
+            case 3: cout << "Value: "; cin >> value; cout << "Target: "; cin >> target; list.insertBefore(value, target); break;
+            case 4: cout << "Value: "; cin >> value; cout << "Target: "; cin >> target; list.insertAfter(value, target); break;
+            case 5: list.deleteFromBeginning(); break;
+            case 6: list.deleteFromEnd(); break;
+            case 7: cout << "Value: "; cin >> value; list.deleteNode(value); break;
+            case 8: cout << "Value: "; cin >> value; list.search(value); break;
+            case 9: list.display(); break;
+            case 10: cout << "Exiting...\n"; break;
+            default: cout << "Invalid choice.\n";
+        }
+    } while (choice != 10);
+}
